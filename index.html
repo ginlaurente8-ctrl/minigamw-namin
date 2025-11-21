@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Memory Game</title>
+    <style>
+      body {
+        font-family: "Poppins", system-ui, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 24px;
+        color: antiquewhite;
+        background: url("https://i.pinimg.com/originals/49/cd/d8/49cdd838e8c6d7fe5e2dd55deead5567.gif") no-repeat center center fixed;
+        background-size: cover;
+      }
+      h1 { 
+        margin-bottom: 8px;
+        color: #ffeb79; 
+        text-shadow: 2px 2px 6px black; 
+      }  
+
+      .members-list {
+        position: fixed;
+        top: 50px;
+        left: 30px;
+        background: rgba(255, 255, 255, 0.8);
+        padding: 10px 15px;
+        border-radius: 8px;
+        font-family: "Press Start 2P", sans-serif;
+        font-size: 14px;
+        z-index: 1000;
+      }
+
+      .members-list {
+        margin-top: 5px;
+        background: rgba(2, 0, 0, 0.8);
+        padding: 10px 15px;
+        border-radius: 8px;
+        font-family: "Press Start 2P", sans-serif;
+        font-size: 14px;
+      }
+
+      .members-list h3 {
+        margin: 0 0 5px 0;
+        font-size: 12px;
+      }
+
+      .members-list ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .members-list li {
+        margin-bottom: 3px;
+      }
+
+      #timer { color: red; font-size: 20px; font-weight: bold; margin-bottom: 10px; }
+      #grid { width: 500px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      h1,#timer, #status { text-align: center; width: 100%; }
+      .back img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+      .card { position: relative; width: 100%; padding-top: 100%; cursor: pointer; perspective: 800px; }
+      .inner { position: absolute; inset: 0; transition: transform 0.5s; transform-style: preserve-3d; }
+      .card.flipped .inner { transform: rotateY(180deg); }
+      .face { position: absolute; inset: 0; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; font-size: 36px; border-radius: 10px; user-select: none; }
+      .front { background: #eee; border: 2px solid #ddd; }
+      .back { background: #3b82f6; color: white; transform: rotateY(180deg); border: 2px solid #2b6fd6; }
+      #status { margin-top: 14px; font-size: 18px; text-shadow: 1px 1px 3px black; }
+      .button-row { margin-top: 12px; display: flex; gap: 12px; width: 500px; }
+      .button-row button { flex: 1; padding: 10px 18px; border-radius: 10px; border: none; color: white; font-size: 16px; font-weight: bold; cursor: pointer; transition: transform 0.2s; }
+      #restart { background: #41f63b; }
+      #restart:hover { transform: scale(1.08); }
+      #togglemusic.on { background: #41f63b; }
+      #togglemusic.off { background: #e53e3e; }
+      #togglemusic:hover { transform: scale(1.08); }
+      #exitGame { background: #e53e3e; }
+      #exitGame:hover { transform: scale(1.08); }
+      #startScreen { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; }
+      #startScreen h1 { font-size: 64px; color: #ffeb79; text-shadow: 2px 2px 6px black; margin-bottom: 24px; }
+      #startBtn { padding: 20px 40px; font-size: 24px; border-radius: 12px; border: none; cursor: pointer; background-color: #41f63b; color: #000; font-weight: bold; box-shadow: 2px 4px 8px rgba(0,0,0,0.4); transition: transform 0.2s, box-shadow 0.2s; }
+      #startBtn:hover { transform: scale(1.1); box-shadow: 4px 6px 12px rgba(0,0,0,0.6); }
+      #winOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; font-size: 36px; font-weight: bold; color: #ffeb79; text-shadow: 2px 2px 8px black; display: none; z-index: 1000; }
+      #winOverlay button { padding: 16px 32px; font-size: 20px; font-weight: bold; border-radius: 12px; cursor: pointer; background-color: #41f63b; border: none; color: white; box-shadow: 2px 4px 8px rgba(0,0,0,0.5); transition: transform 0.2s, box-shadow 0.2s; }
+      #winOverlay button:hover { transform: scale(1.05); box-shadow: 4px 6px 12px rgba(0,0,0,0.6); }
+    </style>
+  </head>
+  <body>
+
+    <div class="members-list">
+      <h3>Members:</h3>
+      <ul>
+        <li>Amoy, Rose Jean</li>
+        <li>Laurente, Ginalyn</li>
+        <li>San Pascual, Caira Grace</li>
+        </ul>
+      </div>
+
+    <div id="startScreen">
+      <h1>Memory Game</h1>
+      <button id="startBtn">START GAME</button>
+    </div>
+
+    <div id="gameContainer" style="display:none;">
+      <h1>Memory Game</h1>
+      <p id="timer">05:00</p>
+
+      <audio id="bgmusic" src="https://cdn.pixabay.com/audio/2025/05/05/audio_a4185c7276.mp3" loop></audio>
+      <audio id="flip" src="https://cdn.pixabay.com/audio/2025/09/09/audio_3023b9bde2.mp3"></audio>
+      <audio id="wrong" src="https://cdn.pixabay.com/audio/2022/03/10/audio_71e4fc8a6e.mp3"></audio>
+      <audio id="match" src="https://assets.mixkit.co/active_storage/sfx/866/866-preview.mp3"></audio>
+      <audio id="win" src="https://assets.mixkit.co/active_storage/sfx/2059/2059-preview.mp3"></audio>
+
+      <div id="grid"></div>
+
+      <div id="status">
+        Moves: <span id="moves">0</span> —  
+        Matches: <span id="matches">0</span>
+      </div>
+
+      <div class="button-row">
+        <button id="restart">Restart</button>
+        <button id="togglemusic" class="off" aria-pressed="false">Music: Off</button>
+        <button id="exitGame">Exit</button>
+      </div>
+
+      <div id="winOverlay">
+        🎉 You Win! 🎉
+        <button id="restartWin">Restart Game</button>
+      </div>
+    </div>
+
+    <script>
+      const bgMusic = document.getElementById("bgmusic");
+      const musicBtn = document.getElementById("togglemusic");
+      const timerEl = document.getElementById("timer");
+      const movesEl = document.getElementById("moves");
+      const matchesEl = document.getElementById("matches");
+      const grid = document.getElementById("grid");
+      const restartBtn = document.getElementById("restart");
+      const restartWinBtn = document.getElementById("restartWin");
+      const winOverlay = document.getElementById("winOverlay");
+
+      const flipSound = document.getElementById("flip");
+      const wrongSound = document.getElementById("wrong");
+      const matchSound = document.getElementById("match");
+      const winSound = document.getElementById("win");
+
+      const icons = [
+        "https://i.pinimg.com/736x/fe/7e/02/fe7e0255ea62439796dc25b27df2407e.jpg",
+        "https://i.pinimg.com/1200x/8f/b1/92/8fb1922a74d10b3c3048cc558826ecc5.jpg",
+        "https://i.pinimg.com/736x/b5/89/7d/b5897d1aa164ea5053165d4a04c2f2fa.jpg",
+        "https://i.pinimg.com/1200x/84/a3/57/84a3574f01c395cfc4fa167c6defd683.jpg",
+        "https://i.pinimg.com/1200x/69/87/5f/69875f696f369e8f6385a8ffd59fd95a.jpg",
+        "https://i.pinimg.com/736x/8a/58/33/8a5833fb7075cb0d4205a7b16110b709.jpg",
+        "https://i.pinimg.com/736x/b2/34/ce/b234ce65120656a883ed53c671313463.jpg",
+        "https://i.pinimg.com/736x/ca/8f/be/ca8fbe875330ac28429a3d69f0d489f7.jpg"
+      ];
+
+      let deck = [];
+      let first = null;
+      let second = null;
+      let lock = false;
+      let moves = 0;
+      let matches = 0;
+      let countdown;
+
+      function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+      function buildDeck(){ deck = shuffle([...icons,...icons]); grid.innerHTML=""; deck.forEach((symbol,i)=>{ const card=document.createElement("div"); card.className="card"; card.dataset.index=i; card.innerHTML=`<div class="inner"><div class="face front"></div><div class="face back"><img src="${symbol}" alt="card"></div></div>`; card.addEventListener("click",onCardClick); grid.appendChild(card); }); first=second=null; lock=false; moves=0; matches=0; movesEl.textContent=moves; matchesEl.textContent=matches; startTimer(5*60); }
+      function startTimer(time){ clearInterval(countdown); updateTimerDisplay(time); countdown=setInterval(()=>{ time--; updateTimerDisplay(time); if(time<=0){ clearInterval(countdown); alert("⏰ Time's up!"); buildDeck(); } },1000);}
+      function updateTimerDisplay(time){ const m=String(Math.floor(time/60)).padStart(2,"0"); const s=String(time%60).padStart(2,"0"); timerEl.textContent=`${m}:${s}`; }
+      function onCardClick(e){ if(lock) return; const card=e.currentTarget; if(card.classList.contains("flipped")) return; card.classList.add("flipped"); flipSound.currentTime=0; flipSound.play().catch(()=>{}); if(!first){first=card; return;} second=card; moves++; movesEl.textContent=moves; checkMatch(); }
+      function checkMatch(){ const a=deck[first.dataset.index]; const b=deck[second.dataset.index]; if(a===b){ matches++; matchesEl.textContent=matches; matchSound.currentTime=0; matchSound.play().catch(()=>{}); first=second=null; if(matches===icons.length){ clearInterval(countdown); winSound.currentTime=0; winSound.play().catch(()=>{}); setTimeout(()=>{winOverlay.style.display="flex";},400); } } else { wrongSound.currentTime=0; wrongSound.play().catch(()=>{}); lock=true; setTimeout(()=>{ first.classList.remove("flipped"); second.classList.remove("flipped"); first=second=null; lock=false; },500); } }
+      function updateMusicButton(){ if(!bgMusic.paused){ musicBtn.classList.remove("off"); musicBtn.classList.add("on"); musicBtn.textContent="Music: On"; musicBtn.setAttribute("aria-pressed","true"); } else { musicBtn.classList.remove("on"); musicBtn.classList.add("off"); musicBtn.textContent="Music: Off"; musicBtn.setAttribute("aria-pressed","false"); } }
+
+      /* ---------------- EVENT LISTENERS ---------------- */
+      document.getElementById("startBtn").addEventListener("click",()=>{
+        document.getElementById("startScreen").style.display="none";
+        document.getElementById("gameContainer").style.display="block";
+        bgMusic.currentTime=0;
+        bgMusic.volume=0.4;
+        bgMusic.play().catch(()=>{});
+        updateMusicButton();
+      });
+
+      musicBtn.addEventListener("click",(e)=>{ e.stopPropagation(); if(bgMusic.paused){ bgMusic.volume=0.4; bgMusic.play().catch(()=>{}); } else { bgMusic.pause(); } updateMusicButton(); });
+
+      restartBtn.addEventListener("click",buildDeck);
+      restartWinBtn.addEventListener("click",()=>{ winOverlay.style.display="none"; buildDeck(); });
+
+      document.getElementById("exitGame").addEventListener("click",()=>{
+        clearInterval(countdown);
+        bgMusic.pause();
+        bgMusic.currentTime=0; // ensure music stops immediately
+        winOverlay.style.display="none";
+        document.getElementById("gameContainer").style.display="none";
+        document.getElementById("startScreen").style.display="flex";
+        timerEl.textContent="05:00";
+        movesEl.textContent="0";
+        matchesEl.textContent="0";
+        musicBtn.classList.remove("on");
+        musicBtn.classList.add("off");
+        musicBtn.textContent="Music: Off";
+        musicBtn.setAttribute("aria-pressed","false");
+        buildDeck();
+      });
+
+      /* ---------------- INITIALIZE GAME ---------------- */
+      buildDeck();
+      updateMusicButton();
+    </script>
+  </body>
+</html>
